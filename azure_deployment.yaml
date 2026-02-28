@@ -1,0 +1,24 @@
+trigger:
+- main # Triggers on every commit to the main branch
+
+pool:
+  vmImage: 'ubuntu-latest' # Microsoft-hosted agent with Docker pre-installed
+
+variables:
+  # The name of your service connection created in Step 1
+  dockerRegistryServiceConnection: 'ContainerRegistryConnection'
+  imageRepository: 'getting-started'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)' # Automatically uses the unique Build ID as a tag
+
+steps:
+- task: Docker@2
+  displayName: "Build and Push Image"
+  inputs:
+    containerRegistry: '$(dockerRegistryServiceConnection)'
+    repository: '$(imageRepository)'
+    command: 'buildAndPush'
+    Dockerfile: '$(dockerfilePath)'
+    tags: |
+      $(tag)
+      latest
